@@ -23,6 +23,7 @@
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
+  [id]{scroll-margin-top:96px}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;font-size:17px;line-height:1.6}
   img{max-width:100%;display:block}
   a{color:var(--gold)}
@@ -185,7 +186,15 @@
   .lb img{width:100%;max-height:78vh;object-fit:contain;border-radius:10px}
   .lb figcaption{color:#fff;text-align:center;margin-top:12px;font-weight:700}
   .lb button{position:absolute;top:14px;right:14px;background:#fff;color:#000;border:none;border-radius:999px;width:48px;height:48px;font-size:1.3rem;cursor:pointer}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .gal img,.gal-strip img{transition:none} }
+  /* ---------- toast + action feedback ---------- */
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:#111;color:#f4f1e9;border:1px solid #3a3a3e;border-radius:14px;padding:14px 18px;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;gap:14px;align-items:center;max-width:min(92vw,580px);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:120;font-size:.95rem;line-height:1.45}
+  .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast button{background:var(--gold);color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;flex:none;min-height:44px}
+  form.inq.flash{animation:inqflash 1.6s ease}
+  @keyframes inqflash{0%,55%{box-shadow:0 0 0 4px var(--gold-bright)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+  .form-status{color:#7dd87d;font-weight:700;font-size:.92rem;margin:0;display:none}
+  .form-status.show{display:block}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .gal img,.gal-strip img{transition:none} .toast{transition:none} form.inq.flash{animation:none;box-shadow:0 0 0 4px var(--gold-bright)} }
 </style>
 </head>
 <body>
@@ -513,8 +522,9 @@
         <div><h3>The music business, plainly</h3><p>Endorsements, radio, releases and rights — a practical map for artists, students and anyone building a career in music.</p></div>
       </div>
       <div class="hero-ctas" style="justify-content:flex-start;margin-top:28px">
-        <a class="btn btn-gold" href="mailto:canalesmusicmanagementgroup@gmail.com?subject=Speaking%20engagement%20inquiry">Request a speaker</a>
+        <button type="button" class="btn btn-gold" data-inquire="Keynote &amp; Motivational Speakers">Request a speaker</button>
       </div>
+      <p style="color:var(--muted);font-size:.92rem;margin:12px 0 0">Tapping takes you to the inquiry form below with speaking pre-selected — fill it in and it opens your email app addressed to CMMG, ready to send.</p>
     </div>
   </section>
 
@@ -553,6 +563,7 @@
             <textarea id="fMsg" placeholder="Artist or event, dates, city, and anything else we should know…"></textarea>
           </label>
           <button type="submit" class="btn btn-gold" style="width:100%">Open this inquiry in your email app →</button>
+          <p class="form-status" id="formStatus" aria-live="polite"></p>
           <p class="form-note">This opens your own email program with everything filled in, addressed to CMMG — nothing is sent until you press send there.</p>
         </form>
       </div>
@@ -607,6 +618,9 @@
   </div>
 </footer>
 
+<!-- Toast: visible confirmation that a button did something -->
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastBtn" style="display:none"></button></div>
+
 <!-- Lightbox -->
 <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <button type="button" id="lbClose" aria-label="Close photo viewer">✕</button>
@@ -620,8 +634,56 @@
 (function(){
   var EMAIL = "canalesmusicmanagementgroup@gmail.com";
 
+  /* --- toast: every button press gets a visible on-page reaction --- */
+  var toast = document.getElementById("toast"), toastMsg = document.getElementById("toastMsg"),
+      toastBtn = document.getElementById("toastBtn"), toastTimer = null;
+  function hideToast(){ toast.classList.remove("show"); }
+  function showToast(msg, actionLabel, actionFn){
+    toastMsg.textContent = msg;
+    if (actionLabel && actionFn){
+      toastBtn.textContent = actionLabel;
+      toastBtn.style.display = "";
+      toastBtn.onclick = function(){ hideToast(); actionFn(); };
+    } else {
+      toastBtn.style.display = "none";
+      toastBtn.onclick = null;
+    }
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 8000);
+  }
+
+  /* --- email links: mail apps are often blocked silently inside preview
+         frames, so confirm the tap on the page itself as well --- */
+  document.querySelectorAll('a[href^="mailto:"]').forEach(function(a){
+    a.addEventListener("click", function(){
+      showToast("Opening your email app, addressed to " + EMAIL + ". If nothing opens, go to the Contact section and tap \u201CCopy our email address.\u201D");
+    });
+  });
+
+  /* --- external links: if the browser blocks the new tab, say so on the
+         page and name the address instead of failing silently. Note:
+         window.open is called without "noopener" in its features because
+         that makes it return null even when the tab opens fine; the
+         opener reference is cut on the returned handle instead. --- */
+  document.querySelectorAll('a[target="_blank"]').forEach(function(a){
+    a.addEventListener("click", function(e){
+      e.preventDefault();
+      var url = a.href;
+      var w = null;
+      try {
+        w = window.open(url, "_blank");
+        if (w) { try { w.opener = null; } catch (err2) {} }
+      } catch (err) { w = null; }
+      if (!w){
+        showToast("Your browser blocked the new tab. That page lives at " + url + " — open that address in a regular browser tab to visit it.");
+      }
+    });
+  });
+
   /* --- service inquiry shortcuts --- */
   var svcSel = document.getElementById("fService");
+  var inqForm = document.getElementById("inqForm");
   document.querySelectorAll("[data-inquire]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var v = btn.getAttribute("data-inquire");
@@ -629,6 +691,7 @@
         if (svcSel.options[i].text === v || svcSel.options[i].value === v){ svcSel.selectedIndex = i; break; }
       }
       document.getElementById("contact").scrollIntoView({behavior:"smooth"});
+      inqForm.classList.remove("flash"); void inqForm.offsetWidth; inqForm.classList.add("flash");
       setTimeout(function(){ document.getElementById("fName").focus({preventScroll:true}); }, 600);
     });
   });
@@ -644,12 +707,16 @@
     var a = document.createElement("a");
     a.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     document.body.appendChild(a); a.click(); a.remove();
+    var st = document.getElementById("formStatus");
+    st.textContent = "Your email app should open now with this inquiry addressed to " + EMAIL + ". If it didn't open, write to us at that address — what you typed is still in the form above.";
+    st.classList.add("show");
+    showToast("Opening your email app with your " + svc + " inquiry to CMMG.");
   });
 
   /* --- copy email --- */
   document.getElementById("copyEmail").addEventListener("click", function(){
     var msg = document.getElementById("copyMsg");
-    function done(){ msg.textContent = "Copied ✓"; setTimeout(function(){ msg.textContent=""; }, 2600); }
+    function done(){ msg.textContent = "Copied ✓"; showToast("Email address copied: " + EMAIL); setTimeout(function(){ msg.textContent=""; }, 2600); }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(EMAIL).then(done, function(){ msg.textContent = EMAIL; });
     } else { msg.textContent = EMAIL; }
@@ -662,7 +729,7 @@
     function open(){
       lbImg.src = fig.getAttribute("data-full");
       lbImg.alt = fig.querySelector("img").alt;
-      lbCap.textContent = fig.getAttribute("data-cap") || "";
+      lbCap.textContent = fig.getAttribute("data-cap") || fig.querySelector("img").alt || "";
       lb.classList.add("open");
     }
     fig.addEventListener("click", open);
