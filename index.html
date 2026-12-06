@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="Canales Music Management Group LLC — booking, artist management, keynote & motivational speakers, radio promotion and live event production. Bands for hire include client artists RUAA and corporate band 69th Parallel, alongside Trinity Cymbals, RockRadio993 and Nantinuk." />
+<meta name="description" content="Canales Music Management Group LLC — booking, artist management, keynote & motivational speakers, radio promotion and live event production. Bands for hire include client artists RUAA, corporate band 69th Parallel and jazz fusion / R&B band Decent to Amplitude, alongside Trinity Cymbals, RockRadio993 and Nantinuk." />
 <link rel="icon" href="data:," />
 <title>Canales Music Management Group — Website</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -127,8 +127,10 @@
   /* ---------- bands for hire / client roster ---------- */
   .bands-note{max-width:68ch;color:var(--dark-muted);margin-top:14px;font-size:1.02rem}
   .bands-note strong{color:#fff}
-  .bands-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px;align-items:stretch}
-  @media (max-width:880px){.bands-grid{grid-template-columns:1fr}}
+  .bands-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px;align-items:stretch}
+  @media (max-width:1080px){.bands-grid{grid-template-columns:1fr 1fr}.bands-grid .band-card:last-child{grid-column:1/-1;max-width:540px;width:100%;margin:0 auto}}
+  @media (max-width:880px){.bands-grid{grid-template-columns:1fr}.bands-grid .band-card:last-child{grid-column:auto;max-width:none;margin:0}}
+  .band-logo-rect.wide-logo img{width:320px}
   .band-card{background:#111113;border:1px solid #2c2c30;border-radius:var(--radius);padding:30px 28px 32px;display:flex;flex-direction:column;align-items:center;text-align:center}
   .band-card h3{font-size:1.65rem;margin-top:20px}
   .band-card .band-tag{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.16em;font-size:.74rem;color:var(--gold-bright);font-weight:600;margin:8px 0 0}
@@ -488,7 +490,7 @@
     <div class="wrap">
       <p class="kicker">Bands for Hire · Client Roster</p>
       <h2>Bands we book &amp; manage</h2>
-      <p class="bands-note">CMMG does <strong>not</strong> own the bands on this roster — <strong>they are our clients.</strong> We handle their booking, management and promotion, and each band remains its own independent artist. One call to CMMG puts either act on your stage.</p>
+      <p class="bands-note">CMMG does <strong>not</strong> own the bands on this roster — <strong>they are our clients.</strong> We handle their booking, management and promotion, and each band remains its own independent artist. One call to CMMG puts any of these acts on your stage.</p>
 
       <div class="bands-grid">
         <article class="band-card" id="ruaa">
@@ -515,6 +517,20 @@
           </div>
           <div class="hero-ctas">
             <a class="btn btn-light" href="mailto:canalesmusicmanagementgroup@gmail.com?subject=69th%20Parallel%20booking%20inquiry">Book 69th Parallel by email</a>
+            <button type="button" class="btn btn-outline-light" data-inquire="Booking">Start a booking inquiry</button>
+          </div>
+        </article>
+
+        <article class="band-card" id="decent-to-amplitude">
+          <div class="band-logo-rect wide-logo"><img src="assets/decent-to-amplitude-logo.png" alt="Decent to Amplitude logo — Robbie's supplied artwork: black feathered wings spread over a gold-rimmed circular emblem with steel waveform blades, the band name in gold on a brass plate across the center, on black" /></div>
+          <h3>Decent to Amplitude</h3>
+          <p class="band-tag">Jazz Fusion / R&amp;B · Client</p>
+          <p class="band-desc">Decent to Amplitude is CMMG's newest client band — a jazz fusion and R&amp;B act booked and managed by CMMG. Deep-pocket grooves, rich harmony and improvisation with soul, built for listening rooms, festivals, theatres and events that want real musicianship.</p>
+          <div class="genre-row" aria-label="Decent to Amplitude style">
+            <span>Jazz Fusion</span><span>R&amp;B</span>
+          </div>
+          <div class="hero-ctas">
+            <a class="btn btn-light" href="mailto:canalesmusicmanagementgroup@gmail.com?subject=Decent%20to%20Amplitude%20booking%20inquiry">Book Decent to Amplitude by email</a>
             <button type="button" class="btn btn-outline-light" data-inquire="Booking">Start a booking inquiry</button>
           </div>
         </article>
@@ -597,6 +613,7 @@
               <option>RockRadio993 / On the Verge</option>
               <option>69th Parallel — Corporate Band Booking</option>
               <option>RUAA — Booking</option>
+              <option>Decent to Amplitude — Booking</option>
               <option>Trinity Cymbals</option>
               <option>Nantinuk</option>
               <option>Something else</option>
