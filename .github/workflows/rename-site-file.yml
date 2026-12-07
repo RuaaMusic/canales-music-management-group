@@ -1,0 +1,32 @@
+name: Rename site file to index.html
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Replace index.html with the updated site file
+        run: |
+          set -e
+          if [ ! -f canales-music-management-group-website.html ]; then
+            echo "Updated site file not found; nothing to do."
+            exit 0
+          fi
+          if [ -f index.html ]; then
+            git rm -q index.html
+          fi
+          git mv canales-music-management-group-website.html index.html
+          git config user.name "RuaaMusic"
+          git config user.email "canalesmusicmanagementgroup@gmail.com"
+          git commit -m "Rename updated site file to index.html"
+          git push
