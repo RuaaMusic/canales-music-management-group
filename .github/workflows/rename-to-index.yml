@@ -1,0 +1,28 @@
+name: Rename uploaded site file to index.html
+
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-to-index.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename uploaded file to index.html
+        run: |
+          git config user.name "RuaaMusic"
+          git config user.email "canalesmusicmanagementgroup@gmail.com"
+          git checkout main
+          git pull origin main
+          if [ -f canales-music-management-group-website.html ] && [ ! -f index.html ]; then
+            git mv canales-music-management-group-website.html index.html
+            git commit -m "Rename uploaded site file to index.html"
+            git push origin main
+          else
+            echo "Nothing to rename."
+          fi
